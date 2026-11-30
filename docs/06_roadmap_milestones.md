@@ -43,8 +43,9 @@ This document defines time-bound development milestones for the AcuityBridge Saf
 - [x] Sandbox session hooks (bearer tokens mapped onto the existing RBAC roles; not an enterprise identity provider)
 - [x] Configurable notification delivery stubs (dashboard, SMS, webhook, and email are recorded only; nothing is sent)
 - [x] Admin API for policy management (local pilot console REST endpoints)
-- [ ] Expanded test coverage (target: >90% line coverage)
-- [ ] Security hardening review (the pilot console validates inputs and limits request size; rate limiting and a full review remain)
+- [x] FDA-label-based post-discharge medication checks (opioid+benzodiazepine, lithium, clozapine ANC, antidepressants <25) backed by offline NLM RxNav/RxClass, LOINC, and DailyMed citations
+- [x] Expanded test coverage (>90% line coverage enforced in CI)
+- [x] Security hardening review (localhost default bind, sliding-window rate limiting, strict CSP/frame headers, input size & content-length bounds, sanitized error responses)
 
 ### Unlocks
 

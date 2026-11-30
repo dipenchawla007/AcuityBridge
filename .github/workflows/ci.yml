@@ -26,10 +26,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run tests
+      - name: Run tests with coverage gate
         run: |
-          python -m pytest tests/ -v --tb=short
+          python -m pytest tests/ -v --tb=short --cov=acuitybridge --cov-report=term-missing --cov-fail-under=90
 
-      - name: Run synthetic scenario demo
+      - name: Run synthetic scenario and post-discharge benchmark
         run: |
           python examples/synthetic_scenario.py
+          python examples/post_discharge_benchmark.py

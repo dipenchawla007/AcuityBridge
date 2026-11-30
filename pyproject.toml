@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acuitybridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Human-in-the-loop safety and escalation orchestrator for decision-support workflows in care settings."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -39,7 +39,7 @@ dev = [
 acuitybridge-console = "acuitybridge.console:main"
 
 [tool.setuptools.package-data]
-acuitybridge = ["static/*.html"]
+acuitybridge = ["static/*.html", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

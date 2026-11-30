@@ -14,4 +14,4 @@ of licensed healthcare professionals. All elevated workflow flags (YELLOW,
 ORANGE, RED) require human review before any action is taken.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

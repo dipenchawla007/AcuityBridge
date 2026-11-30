@@ -1,7 +1,7 @@
 # AcuityBridge Safety & Escalation Orchestrator
 
 [![CI](https://github.com/dipenchawla007/AcuityBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/dipenchawla007/AcuityBridge/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 
@@ -50,8 +50,11 @@ pip install -e ".[dev]"
 # Run the synthetic demo
 python examples/synthetic_scenario.py
 
-# Run the test suite
-python -m pytest tests/ -v
+# Run the post-discharge FDA-label benchmark (22 synthetic cases)
+python examples/post_discharge_benchmark.py
+
+# Run the test suite with coverage
+python -m pytest tests/ -v --cov=acuitybridge
 ```
 
 ### Option 3: Local pilot console
@@ -141,7 +144,7 @@ Full details: [`docs/03_security_privacy.md`](docs/03_security_privacy.md)
 | CI pipeline | GitHub Actions on every push/PR |
 | Test suite | Core modules plus SQLite persistence and the pilot console |
 | Test coverage | All modules covered (config, escalation, audit, signal evaluator, crisis router, transparency report, RBAC) |
-| Release versioning | Semantic versioning (current: v0.1.0) |
+| Release versioning | Semantic versioning (current: v0.2.0) |
 | License | Apache 2.0 (open-source, enables peer review and adoption) |
 
 ### Evidence Snapshot Checklist
@@ -180,6 +183,7 @@ For full details, see [`docs/07_limitations_and_disclaimers.md`](docs/07_limitat
 | [`docs/05_pilot_playbook.md`](docs/05_pilot_playbook.md) | Partner pilot deployment guide |
 | [`docs/06_roadmap_milestones.md`](docs/06_roadmap_milestones.md) | 30/60/90-day development roadmap |
 | [`docs/07_limitations_and_disclaimers.md`](docs/07_limitations_and_disclaimers.md) | Limitations, disclaimers, and scope boundaries |
+| [`docs/08_label_checks_and_labeling_guide.md`](docs/08_label_checks_and_labeling_guide.md) | Post-discharge FDA-label check specifications, advisor questions, and clinician labeling guide |
 
 ---
 
