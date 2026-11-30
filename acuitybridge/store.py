@@ -86,6 +86,15 @@ class SqliteBackend:
                     payload TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS post_discharge_checks (
+                    context_id TEXT PRIMARY KEY,
+                    org_id TEXT NOT NULL,
+                    participant_id TEXT NOT NULL,
+                    flag TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             self._conn.commit()
@@ -238,6 +247,39 @@ class SqliteBackend:
             rows = self._conn.execute(
                 """
                 SELECT payload FROM wearable_readings
+                WHERE org_id = ?
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (org_id, limit),
+            ).fetchall()
+        return [row["payload"] for row in rows]
+
+    def insert_post_discharge(
+        self,
+        context_id: str,
+        org_id: str,
+        participant_id: str,
+        flag: str,
+        payload: str,
+        created_at: str,
+    ) -> None:
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO post_discharge_checks (
+                    context_id, org_id, participant_id, flag, payload, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (context_id, org_id, participant_id, flag, payload, created_at),
+            )
+            self._conn.commit()
+
+    def load_post_discharge(self, org_id: str, limit: int = 50) -> list[str]:
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT payload FROM post_discharge_checks
                 WHERE org_id = ?
                 ORDER BY created_at DESC
                 LIMIT ?
@@ -408,6 +450,31 @@ class SqliteWearableStore:
         import json
 
         return [json.loads(payload) for payload in self._backend.load_wearables(org_id, limit)]
+
+
+class SqlitePostDischargeStore:
+    """Recent synthetic post-discharge label-check runs for the pilot console."""
+
+    def __init__(self, backend: SqliteBackend) -> None:
+        self._backend = backend
+
+    def insert(self, record: dict) -> None:
+        self._backend.insert_post_discharge(
+            context_id=record["context_id"],
+            org_id=record["org_id"],
+            participant_id=record["participant_id"],
+            flag=record["flag"],
+            payload=_dump(record),
+            created_at=record["created_at"],
+        )
+
+    def list(self, org_id: str, limit: int = 50) -> list[dict]:
+        import json
+
+        return [
+            json.loads(payload)
+            for payload in self._backend.load_post_discharge(org_id, limit)
+        ]
 
 
 def _dump(record: dict) -> str:

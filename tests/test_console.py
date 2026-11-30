@@ -7,11 +7,16 @@ from urllib import error, request
 import pytest
 
 from acuitybridge.config import PartnerPolicy
-from acuitybridge.console import PilotApp, serve
+from acuitybridge.console import ApiError, PilotApp, RateLimiter, build_parser, serve
 from acuitybridge.escalation import EscalationCase
 from acuitybridge.models import EscalationState, RiskFlag
 from acuitybridge.notifications import queue_clinician_notifications
-from acuitybridge.sessions import SANDBOX_CLINICIAN_ID, AuthenticationError, authenticate
+from acuitybridge.sessions import (
+    SANDBOX_CLINICIAN_ID,
+    AuthenticationError,
+    authenticate,
+    sandbox_tokens,
+)
 
 
 ADMIN = "sandbox-admin"
@@ -249,3 +254,158 @@ def test_wearable_route_rejects_clinicians_and_accepts_participants(client):
 def test_unknown_token_is_rejected():
     with pytest.raises(AuthenticationError):
         authenticate("Bearer not-a-sandbox-token")
+    with pytest.raises(AuthenticationError):
+        authenticate(None)
+    tokens = sandbox_tokens()
+    assert tokens["Sandbox Clinician"] == "sandbox-clinician"
+
+
+def test_cli_defaults_to_localhost_and_rate_limiter_enforces_budget():
+    args = build_parser().parse_args([])
+    assert args.host == "127.0.0.1"
+    assert args.port == 8741
+    assert args.rate_limit == 120
+
+    limiter = RateLimiter(max_requests=2, window_seconds=60.0)
+    limiter.check("127.0.0.1")
+    limiter.check("127.0.0.1")
+    with pytest.raises(ApiError) as exc_info:
+        limiter.check("127.0.0.1")
+    assert exc_info.value.status == 429
+    assert "Retry-After" in exc_info.value.headers
+
+    # Disabled limiter (<= 0) never blocks.
+    disabled = RateLimiter(max_requests=0)
+    for _ in range(5):
+        disabled.check("127.0.0.1")
+
+
+def test_security_headers_validation_and_rate_limit_http(tmp_path):
+    app = PilotApp(tmp_path / "hardened.sqlite", rate_limit_per_minute=6)
+    server = serve(app, "127.0.0.1", 0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    host, port = server.server_address[:2]
+    base = f"http://{host}:{port}"
+
+    try:
+        # 1. Security headers present on /api/health
+        with request.urlopen(base + "/api/health") as resp:
+            assert resp.status == 200
+            assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+            assert resp.headers.get("X-Frame-Options") == "DENY"
+            assert resp.headers.get("Referrer-Policy") == "no-referrer"
+            assert "frame-ancestors 'none'" in (resp.headers.get("Content-Security-Policy") or "")
+
+        # 2. Favicon returns 204
+        with request.urlopen(base + "/favicon.ico") as resp:
+            assert resp.status == 204
+
+        # 3. Unknown route returns 404
+        req_404 = request.Request(base + "/api/does-not-exist", method="GET")
+        req_404.add_header("Authorization", f"Bearer {ADMIN}")
+        with pytest.raises(error.HTTPError) as err_404:
+            request.urlopen(req_404)
+        assert err_404.value.code == 404
+
+        # 4. Wrong Content-Type returns 415
+        req_415 = request.Request(
+            base + "/api/policies",
+            data=b"plain text",
+            method="POST",
+            headers={"Authorization": f"Bearer {ADMIN}", "Content-Type": "text/plain"},
+        )
+        with pytest.raises(error.HTTPError) as err_415:
+            request.urlopen(req_415)
+        assert err_415.value.code == 415
+
+        # 5. Non-object JSON returns 400
+        req_arr = request.Request(
+            base + "/api/policies",
+            data=b"[1, 2, 3]",
+            method="POST",
+            headers={"Authorization": f"Bearer {ADMIN}", "Content-Type": "application/json"},
+        )
+        with pytest.raises(error.HTTPError) as err_arr:
+            request.urlopen(req_arr)
+        assert err_arr.value.code == 400
+
+        # 6. Oversized payload returns 413
+        big_body = b"{" + b" " * (70 * 1024) + b"}"
+        req_big = request.Request(
+            base + "/api/policies",
+            data=big_body,
+            method="POST",
+            headers={"Authorization": f"Bearer {ADMIN}", "Content-Type": "application/json"},
+        )
+        with pytest.raises(error.HTTPError) as err_big:
+            request.urlopen(req_big)
+        assert err_big.value.code == 413
+
+        # 7. Seventh request exceeds rate_limit_per_minute=6 -> 429 + Retry-After
+        with pytest.raises(error.HTTPError) as err_429:
+            request.urlopen(base + "/api/health")
+        assert err_429.value.code == 429
+        assert err_429.value.headers.get("Retry-After") is not None
+    finally:
+        server.shutdown()
+        server.server_close()
+        app.close()
+
+
+def test_pilot_app_error_paths_and_unknown_notification_channel(tmp_path):
+    app = PilotApp(tmp_path / "errors.sqlite")
+    try:
+        admin = authenticate(f"Bearer {ADMIN}")
+        clinician = authenticate(f"Bearer {CLINICIAN}")
+        participant = authenticate(f"Bearer {PARTICIPANT}")
+
+        app.create_policy(admin, _policy("org_one"))
+        with pytest.raises(ApiError) as dup:
+            app.create_policy(admin, _policy("org_one"))
+        assert dup.value.status == 409
+
+        with pytest.raises(ApiError) as mismatch:
+            app.update_policy(admin, "wrong_org", _policy("org_one"))
+        assert mismatch.value.status == 400
+
+        with pytest.raises(ApiError) as missing_org:
+            app.list_cases(clinician, "missing_org")
+        assert missing_org.value.status == 404
+
+        with pytest.raises(ApiError) as empty_org:
+            app.list_cases(clinician, "")
+        assert empty_org.value.status == 400
+
+        res = app.submit_check_in(
+            participant,
+            {
+                "org_id": "org_one",
+                "distress_level": 8.5,
+                "heart_rate_variability": 18.0,
+                "sleep_hours": 2.5,
+            },
+        )
+        case_id = res["case"]["case_id"]
+        listed_ci = app.list_check_ins(clinician, "org_one")
+        assert len(listed_ci["check_ins"]) == 1
+        report = app.get_report(clinician, case_id)
+        assert report["case_id"] == case_id
+
+        # Custom/unknown notification channel still records safely as stub.
+        custom_policy = PartnerPolicy(
+            org_id="org_custom",
+            org_name="Custom Pager Org",
+            notification_channels=["pagerduty_stub"],
+        )
+        stub_case = EscalationCase(
+            participant_id="p-custom",
+            org_id="org_custom",
+            flag_level=RiskFlag.ORANGE,
+            state=EscalationState.CLINICIAN_NOTIFIED,
+        )
+        receipts = queue_clinician_notifications(custom_policy, stub_case, SANDBOX_CLINICIAN_ID)
+        assert receipts[0].channel == "pagerduty_stub"
+        assert "Nothing was sent" in receipts[0].detail
+    finally:
+        app.close()

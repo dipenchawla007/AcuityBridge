@@ -24,11 +24,14 @@ review.
 from __future__ import annotations
 
 import argparse
+import collections
 import json
+import threading
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 from urllib.parse import parse_qs, urlparse
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -40,6 +43,11 @@ from acuitybridge.escalation import (
     EscalationOrchestrator,
     InvalidTransitionError,
     UnauthorizedAcknowledgmentError,
+)
+from acuitybridge.label_checks import (
+    PostDischargeContext,
+    evaluate_post_discharge,
+    load_post_discharge_cases,
 )
 from acuitybridge.models import BiomarkerReading, CheckIn, Participant
 from acuitybridge.notifications import queue_clinician_notifications
@@ -57,6 +65,7 @@ from acuitybridge.store import (
     SqliteCaseStore,
     SqliteCheckInStore,
     SqlitePolicyRegistry,
+    SqlitePostDischargeStore,
     SqliteWearableStore,
 )
 from acuitybridge.wearables import WearableIngest, normalize_samples
@@ -64,7 +73,17 @@ from acuitybridge.transparency_report import generate_transparency_report
 
 
 MAX_BODY_BYTES = 64 * 1024
+DEFAULT_RATE_LIMIT_PER_MINUTE = 120
 STATIC_INDEX = Path(__file__).with_name("static") / "console.html"
+
+_CSP_HEADER = (
+    "default-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'"
+)
 
 _DISCLAIMER = (
     "This software is not a medical device. Outputs are workflow flags for "
@@ -75,10 +94,45 @@ _DISCLAIMER = (
 class ApiError(Exception):
     """HTTP error with a status code and a client-facing message."""
 
-    def __init__(self, status: int, message: str) -> None:
+    def __init__(
+        self,
+        status: int,
+        message: str,
+        headers: Optional[dict[str, str]] = None,
+    ) -> None:
         super().__init__(message)
         self.status = status
         self.message = message
+        self.headers = dict(headers or {})
+
+
+class RateLimiter:
+    """Thread-safe per-client sliding-window request rate limiter."""
+
+    def __init__(self, max_requests: int = DEFAULT_RATE_LIMIT_PER_MINUTE, window_seconds: float = 60.0) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._lock = threading.Lock()
+        self._hits: dict[str, collections.deque[float]] = {}
+
+    def check(self, client_key: str) -> None:
+        """Raise ``ApiError(429)`` when ``client_key`` exceeds the window budget."""
+        if self.max_requests <= 0:
+            return
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            bucket = self._hits.setdefault(client_key, collections.deque())
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if len(bucket) >= self.max_requests:
+                retry_after = max(1, int(self.window_seconds - (now - bucket[0])) + 1)
+                raise ApiError(
+                    429,
+                    "Rate limit exceeded for sandbox API. Please retry shortly.",
+                    headers={"Retry-After": str(retry_after)},
+                )
+            bucket.append(now)
 
 
 class CheckInRequest(BaseModel):
@@ -86,15 +140,15 @@ class CheckInRequest(BaseModel):
 
     org_id: str = Field(..., min_length=1, max_length=80)
     display_name: str = Field(default="Synthetic participant", max_length=120)
-    participant_id: str | None = Field(default=None, max_length=80)
-    mood_score: float | None = Field(default=None, ge=0, le=10)
-    sleep_quality: float | None = Field(default=None, ge=0, le=10)
-    energy_level: float | None = Field(default=None, ge=0, le=10)
-    distress_level: float | None = Field(default=None, ge=0, le=10)
+    participant_id: Optional[str] = Field(default=None, max_length=80)
+    mood_score: Optional[float] = Field(default=None, ge=0, le=10)
+    sleep_quality: Optional[float] = Field(default=None, ge=0, le=10)
+    energy_level: Optional[float] = Field(default=None, ge=0, le=10)
+    distress_level: Optional[float] = Field(default=None, ge=0, le=10)
     keyword_flags: list[str] = Field(default_factory=list, max_length=20)
     notes: str = Field(default="", max_length=2000)
-    heart_rate_variability: float | None = Field(default=None, ge=0, le=500)
-    sleep_hours: float | None = Field(default=None, ge=0, le=24)
+    heart_rate_variability: Optional[float] = Field(default=None, ge=0, le=500)
+    sleep_hours: Optional[float] = Field(default=None, ge=0, le=24)
 
     def keywords(self) -> list[str]:
         cleaned = []
@@ -125,13 +179,20 @@ class ResolveRequest(BaseModel):
 class PilotApp:
     """Workflow operations used by the HTTP handlers."""
 
-    def __init__(self, db_path: str | Path, seed_path: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        db_path: str | Path,
+        seed_path: str | Path | None = None,
+        rate_limit_per_minute: int = DEFAULT_RATE_LIMIT_PER_MINUTE,
+    ) -> None:
         self.backend = SqliteBackend(db_path)
         self.policies = SqlitePolicyRegistry(self.backend)
         self.audit = SqliteAuditLog(self.backend)
         self.cases = SqliteCaseStore(self.backend)
         self.check_ins = SqliteCheckInStore(self.backend)
         self.wearables = SqliteWearableStore(self.backend)
+        self.post_discharge = SqlitePostDischargeStore(self.backend)
+        self.rate_limiter = RateLimiter(max_requests=rate_limit_per_minute)
         self.orchestrator = EscalationOrchestrator(self.audit)
         self.orchestrator.restore_suspension(
             [
@@ -408,6 +469,119 @@ class PilotApp:
         self._require_org(org_id)
         return {"org_id": org_id, "readings": self.wearables.list(org_id)}
 
+    def submit_post_discharge_check(
+        self, actor: SessionActor, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Run FDA-label-based post-discharge medication workflow checks.
+
+        Evaluates opioid + benzodiazepine overlap, lithium monitoring,
+        clozapine ANC monitoring, and antidepressant monitoring under age 25.
+        Elevated flags open a clinician review case through the existing gates.
+        """
+        _require_any(
+            actor,
+            ("submit_check_in", "acknowledge_escalation", "manage_policy"),
+        )
+        context = PostDischargeContext.model_validate(payload)
+        policy = self._require_org(context.org_id)
+
+        participant = Participant(
+            participant_id=context.participant_id,
+            org_id=policy.org_id,
+            display_name=context.display_name.strip() or "Synthetic participant",
+        )
+        result = evaluate_post_discharge(context, policy)
+
+        self.audit.append(
+            AuditEntry(
+                org_id=policy.org_id,
+                actor_id=actor.actor_id,
+                actor_role=actor.role.value,
+                event_type=AuditEventType.LABEL_CHECK_EVALUATED,
+                target_entity=participant.participant_id,
+                metadata={
+                    "context_id": context.context_id,
+                    "age_years": context.age_years,
+                    "medication_count": len(context.medications),
+                    "lab_count": len(context.labs),
+                    "flag": result.flag.value,
+                    "rule_ids": [finding.rule_id for finding in result.findings],
+                    "reasons": result.reasons,
+                },
+            )
+        )
+
+        case_payload, report_payload, notifications = self._open_review(
+            participant, policy, result.to_signal_result()
+        )
+
+        record = {
+            "context_id": context.context_id,
+            "org_id": policy.org_id,
+            "participant_id": participant.participant_id,
+            "display_name": participant.display_name,
+            "age_years": context.age_years,
+            "flag": result.flag.value,
+            "rule_ids": [finding.rule_id for finding in result.findings],
+            "findings": [finding.model_dump(mode="json") for finding in result.findings],
+            "reasons": result.reasons,
+            "requires_human_review": result.requires_human_review,
+            "case_id": None if case_payload is None else case_payload["case_id"],
+            "created_at": result.evaluated_at.isoformat(),
+        }
+        self.post_discharge.insert(record)
+
+        return {
+            "context_id": context.context_id,
+            "participant": participant.model_dump(mode="json"),
+            "evaluation": {
+                "flag": result.flag.value,
+                "reasons": result.reasons,
+                "findings": [finding.model_dump(mode="json") for finding in result.findings],
+                "requires_human_review": result.requires_human_review,
+            },
+            "case": case_payload,
+            "report": report_payload,
+            "notifications": notifications,
+            "disclaimer": (
+                "Label-based checks are synthetic post-discharge workflow flags "
+                "for clinician review, not clinical diagnoses or prescribing advice. "
+                + _DISCLAIMER
+            ),
+        }
+
+    def list_post_discharge_checks(self, actor: SessionActor, org_id: str) -> dict[str, Any]:
+        _require_any(
+            actor,
+            ("view_own_data", "view_escalation", "query_audit"),
+        )
+        self._require_org(org_id)
+        return {"org_id": org_id, "checks": self.post_discharge.list(org_id)}
+
+    def list_post_discharge_samples(self, actor: SessionActor) -> dict[str, Any]:
+        _require_any(
+            actor,
+            ("view_own_data", "view_escalation", "query_audit"),
+        )
+        sample_path = default_post_discharge_cases_path()
+        if sample_path is None:
+            return {"cases": []}
+        cases = load_post_discharge_cases(sample_path)
+        return {
+            "cases": [
+                {
+                    "scenario_id": item.scenario_id,
+                    "title": item.title,
+                    "description": item.description,
+                    "category": item.category,
+                    "expected_flag": item.expected_flag.value,
+                    "expected_rule_ids": item.expected_rule_ids,
+                    "context": item.context.model_dump(mode="json"),
+                }
+                for item in cases
+            ]
+        }
+
     def _open_review(
         self,
         participant: Participant,
@@ -623,6 +797,8 @@ def build_handler(app: PilotApp) -> type[BaseHTTPRequestHandler]:
             parts = [part for part in parsed.path.split("/") if part]
             query = parse_qs(parsed.query)
             try:
+                client_ip = self.client_address[0] if self.client_address else "local"
+                app.rate_limiter.check(client_ip)
                 if method == "GET" and parts == []:
                     self._send_html()
                     return
@@ -649,11 +825,12 @@ def build_handler(app: PilotApp) -> type[BaseHTTPRequestHandler]:
             except PermissionError as exc:
                 self._send_json(403, {"error": str(exc)})
             except ApiError as exc:
-                self._send_json(exc.status, {"error": exc.message})
+                self._send_json(exc.status, {"error": exc.message}, extra_headers=exc.headers)
             except ValidationError as exc:
                 self._send_json(422, {"error": _format_validation(exc)})
             except Exception as exc:  # pragma: no cover - defensive
-                self._send_json(500, {"error": f"Sandbox error: {exc}"})
+                self.log_message("unhandled exception: %r", exc)
+                self._send_json(500, {"error": "Internal sandbox server error."})
 
         def _dispatch(
             self,
@@ -686,6 +863,15 @@ def build_handler(app: PilotApp) -> type[BaseHTTPRequestHandler]:
                 return
             if method == "GET" and parts == ["api", "wearables"]:
                 self._send_json(200, app.list_wearables(actor, org_id))
+                return
+            if method == "GET" and parts == ["api", "post-discharge-checks", "samples"]:
+                self._send_json(200, app.list_post_discharge_samples(actor))
+                return
+            if method == "POST" and parts == ["api", "post-discharge-checks"]:
+                self._send_json(201, app.submit_post_discharge_check(actor, self._read_json()))
+                return
+            if method == "GET" and parts == ["api", "post-discharge-checks"]:
+                self._send_json(200, app.list_post_discharge_checks(actor, org_id))
                 return
             if method == "GET" and parts == ["api", "cases"]:
                 self._send_json(200, app.list_cases(actor, org_id))
@@ -733,7 +919,13 @@ def build_handler(app: PilotApp) -> type[BaseHTTPRequestHandler]:
 
         def _read_optional_json(self) -> dict[str, Any]:
             length_header = self.headers.get("Content-Length")
-            if length_header is None or int(length_header) == 0:
+            if length_header is None:
+                return {}
+            try:
+                length = int(length_header)
+            except ValueError as exc:
+                raise ApiError(400, "Content-Length must be an integer.") from exc
+            if length == 0:
                 return {}
             return self._read_json()
 
@@ -744,17 +936,33 @@ def build_handler(app: PilotApp) -> type[BaseHTTPRequestHandler]:
             body = STATIC_INDEX.read_bytes()
             self._send(200, body, "text/html; charset=utf-8")
 
-        def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+        def _send_json(
+            self,
+            status: int,
+            payload: dict[str, Any],
+            extra_headers: Optional[dict[str, str]] = None,
+        ) -> None:
             body = json.dumps(payload).encode("utf-8")
-            self._send(status, body, "application/json; charset=utf-8")
+            self._send(status, body, "application/json; charset=utf-8", extra_headers=extra_headers)
 
-        def _send(self, status: int, body: bytes, content_type: str | None = None) -> None:
+        def _send(
+            self,
+            status: int,
+            body: bytes,
+            content_type: str | None = None,
+            extra_headers: Optional[dict[str, str]] = None,
+        ) -> None:
             self.send_response(status)
             if content_type:
                 self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", _CSP_HEADER)
+            for header_name, header_val in (extra_headers or {}).items():
+                self.send_header(header_name, header_val)
             self.end_headers()
             self.wfile.write(body)
 
@@ -779,9 +987,24 @@ def default_seed_path() -> Path | None:
     return None
 
 
-def main(argv: list[str] | None = None) -> None:
+def default_post_discharge_cases_path() -> Path | None:
+    candidate = (
+        Path(__file__).resolve().parents[1]
+        / "examples"
+        / "synthetic_post_discharge_cases.yaml"
+    )
+    if candidate.exists():
+        return candidate
+    return None
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="AcuityBridge local pilot console")
-    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Interface to bind (defaults to 127.0.0.1 for local sandbox safety).",
+    )
     parser.add_argument("--port", type=int, default=8741)
     parser.add_argument("--db", default="data/acuitybridge.sqlite")
     parser.add_argument(
@@ -789,9 +1012,20 @@ def main(argv: list[str] | None = None) -> None:
         default=None,
         help="YAML policy file loaded when the database has no policies.",
     )
+    parser.add_argument(
+        "--rate-limit",
+        type=int,
+        default=DEFAULT_RATE_LIMIT_PER_MINUTE,
+        help="Maximum HTTP requests per client IP per minute (0 disables).",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_parser()
     args = parser.parse_args(argv)
     seed = Path(args.seed) if args.seed else default_seed_path()
-    app = PilotApp(args.db, seed)
+    app = PilotApp(args.db, seed, rate_limit_per_minute=args.rate_limit)
     server = serve(app, args.host, args.port)
     host, port = server.server_address[:2]
     print("AcuityBridge pilot console")

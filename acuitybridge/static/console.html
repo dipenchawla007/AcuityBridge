@@ -210,6 +210,29 @@
       </section>
 
       <section class="card span-2">
+        <h2>Post-discharge label checks</h2>
+        <p class="meta">Deterministic FDA-label workflow checks (opioid + benzodiazepine, lithium monitoring, clozapine ANC monitoring, antidepressants under age 25). All scenarios are synthetic; elevated flags open a clinician review case.</p>
+        <div class="grid-2">
+          <div>
+            <label for="pd-sample">Synthetic post-discharge scenario</label>
+            <select id="pd-sample"></select>
+          </div>
+          <div>
+            <label for="pd-summary">Scenario notes</label>
+            <input id="pd-summary" readonly placeholder="Select a synthetic post-discharge scenario" />
+          </div>
+        </div>
+        <label for="pd-payload">Post-discharge payload (JSON, editable)</label>
+        <textarea id="pd-payload" style="min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px"></textarea>
+        <div class="actions">
+          <button id="submit-post-discharge" class="primary" type="button">Run label checks</button>
+        </div>
+        <div id="pd-result" class="stack" style="margin-top:12px"></div>
+        <h2 style="margin-top:16px">Recent post-discharge checks</h2>
+        <div id="pd-list" class="stack"></div>
+      </section>
+
+      <section class="card span-2">
         <h2>Partner policies</h2>
         <div id="policies" class="stack"></div>
         <form id="policy-editor" class="hidden">
@@ -278,6 +301,7 @@
       me: null,
       policies: [],
       detail: "summary",
+      postDischargeSamples: [],
     };
 
     const statusEl = document.getElementById("status");
@@ -526,10 +550,12 @@
       else jobs.push(Promise.resolve(null));
       if (can("view_own_data") || can("view_escalation") || can("query_audit")) {
         jobs.push(api("/api/wearables?org_id=" + encodeURIComponent(orgId)));
+        jobs.push(api("/api/post-discharge-checks?org_id=" + encodeURIComponent(orgId)));
       } else {
         jobs.push(Promise.resolve(null));
+        jobs.push(Promise.resolve(null));
       }
-      const [cases, audit, wearables] = await Promise.all(jobs);
+      const [cases, audit, wearables, postDischarge] = await Promise.all(jobs);
       if (!cases) {
         empty(document.getElementById("cases"), "Escalation cases are visible to the clinician, admin, and auditor roles.");
       } else {
@@ -537,6 +563,129 @@
       }
       renderAudit(audit);
       renderWearables(wearables);
+      renderPostDischargeList(postDischarge);
+    }
+
+    function fillPostDischargeSelect() {
+      const select = document.getElementById("pd-sample");
+      const current = select.value;
+      select.replaceChildren();
+      state.postDischargeSamples.forEach((sample) => {
+        const option = document.createElement("option");
+        option.value = sample.scenario_id;
+        option.textContent = "[" + sample.expected_flag + "] " + sample.scenario_id + " — " + sample.title;
+        select.appendChild(option);
+      });
+      if (state.postDischargeSamples.length) {
+        select.value = state.postDischargeSamples.some((s) => s.scenario_id === current)
+          ? current
+          : state.postDischargeSamples[0].scenario_id;
+        loadSelectedPostDischargeSample();
+      }
+    }
+
+    function loadSelectedPostDischargeSample() {
+      const id = document.getElementById("pd-sample").value;
+      const sample = state.postDischargeSamples.find((item) => item.scenario_id === id);
+      if (!sample) return;
+      document.getElementById("pd-summary").value = sample.description || sample.title;
+      const copy = structuredClone(sample.context);
+      if (selectedOrg()) copy.org_id = selectedOrg();
+      document.getElementById("pd-payload").value = JSON.stringify(copy, null, 2);
+    }
+
+    function renderPostDischargeList(payload) {
+      const parent = document.getElementById("pd-list");
+      if (!payload) {
+        empty(parent, "Recent post-discharge checks appear here after running a scenario.");
+        return;
+      }
+      const checks = payload.checks || [];
+      if (!checks.length) {
+        empty(parent, "No post-discharge label checks for this organization yet.");
+        return;
+      }
+      parent.replaceChildren();
+      checks.slice(0, 6).forEach((item) => {
+        const row = document.createElement("article");
+        row.className = "item";
+        const top = document.createElement("div");
+        top.className = "row";
+        const title = document.createElement("strong");
+        title.textContent = item.display_name + " (age " + item.age_years + ")";
+        top.append(title, flagPill(item.flag));
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = (item.rule_ids && item.rule_ids.length)
+          ? "Triggered rules: " + item.rule_ids.join(", ")
+          : "No label warnings triggered";
+        row.append(top, meta);
+        parent.appendChild(row);
+      });
+    }
+
+    async function submitPostDischarge() {
+      let body;
+      try {
+        body = JSON.parse(document.getElementById("pd-payload").value);
+      } catch (err) {
+        setStatus("Post-discharge payload must be valid JSON.", "error");
+        return;
+      }
+      if (selectedOrg()) body.org_id = selectedOrg();
+      setStatus("Running post-discharge label checks…");
+      const result = await api("/api/post-discharge-checks", { method: "POST", body });
+      const parent = document.getElementById("pd-result");
+      parent.replaceChildren();
+      const card = document.createElement("article");
+      card.className = "item";
+      const top = document.createElement("div");
+      top.className = "row";
+      const title = document.createElement("strong");
+      title.textContent = result.evaluation.requires_human_review
+        ? "Human review required"
+        : "Human review optional";
+      top.append(title, flagPill(result.evaluation.flag));
+      card.appendChild(top);
+      (result.evaluation.findings || []).forEach((finding) => {
+        const p = document.createElement("p");
+        p.textContent = "[" + finding.rule_id + "] " + finding.summary;
+        const ref = document.createElement("p");
+        ref.className = "meta";
+        ref.textContent = finding.label_reference + " — " + finding.recommended_workflow_action;
+        card.append(p, ref);
+        if (finding.clinical_note) {
+          const note = document.createElement("p");
+          note.className = "meta";
+          note.textContent = "Clinical label note: " + finding.clinical_note;
+          card.appendChild(note);
+        }
+        (finding.sources || []).forEach((src) => {
+          const cite = document.createElement("p");
+          cite.className = "meta";
+          cite.textContent = "DailyMed (" + src.label_date + "): " + src.label + " — " + src.section + " ";
+          const link = document.createElement("a");
+          link.href = src.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "[DailyMed set_id]";
+          cite.appendChild(link);
+          card.appendChild(cite);
+        });
+      });
+      if (!result.evaluation.findings || !result.evaluation.findings.length) {
+        const p = document.createElement("p");
+        p.textContent = result.evaluation.reasons.join(" ");
+        card.appendChild(p);
+      }
+      parent.appendChild(card);
+      setStatus(
+        result.evaluation.requires_human_review
+          ? "Post-discharge label check opened a case for the sandbox clinician."
+          : "Post-discharge label check stayed green. No escalation case was opened.",
+        "ok"
+      );
+      await refreshOrgData();
     }
 
     function renderWearables(payload) {
@@ -631,6 +780,13 @@
       state.detail = policyPayload.detail;
       fillPolicySelect();
       renderPolicies();
+      if (!state.postDischargeSamples.length) {
+        const samplePayload = await api("/api/post-discharge-checks/samples").catch(() => ({ cases: [] }));
+        state.postDischargeSamples = samplePayload.cases || [];
+        fillPostDischargeSelect();
+      } else {
+        loadSelectedPostDischargeSample();
+      }
       await refreshOrgData();
       setStatus("Sandbox ready. Data on this page is synthetic.", "ok");
     }
@@ -701,7 +857,16 @@
 
     orgEl.addEventListener("change", () => {
       fillThresholdEditor();
+      loadSelectedPostDischargeSample();
       refreshOrgData().catch((error) => setStatus(error.message, "error"));
+    });
+
+    document.getElementById("pd-sample").addEventListener("change", () => {
+      loadSelectedPostDischargeSample();
+    });
+
+    document.getElementById("submit-post-discharge").addEventListener("click", () => {
+      submitPostDischarge().catch((error) => setStatus(error.message, "error"));
     });
 
     document.getElementById("submit-checkin").addEventListener("click", () => {

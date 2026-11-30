@@ -125,6 +125,228 @@ class EscalationThresholds(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Label-based post-discharge workflow policy
+# ---------------------------------------------------------------------------
+
+class LabelCheckPolicy(BaseModel):
+    """Partner-configurable parameters for FDA-label-based workflow checks.
+
+    Covers four post-discharge medication monitoring workflows:
+    1. Concurrent opioid + benzodiazepine use (sedation / respiratory risk).
+    2. Lithium serum level, renal, and thyroid monitoring windows.
+    3. Clozapine ANC monitoring schedule and neutropenia/infection checks.
+    4. Antidepressant monitoring in participants under age 25.
+
+    These parameters configure decision-support workflow flags for clinician
+    review only -- they are not clinical protocols or prescribing rules.
+    """
+
+    enabled: bool = Field(
+        default=True,
+        description="Master switch to enable or disable label-based workflow checks.",
+    )
+
+    # 1. Opioid + Benzodiazepine (FDA Boxed Warning)
+    check_opioid_benzodiazepine: bool = Field(
+        default=True,
+        description="Flag concurrent active opioid and benzodiazepine prescriptions.",
+    )
+    opioid_benzo_flag: RiskFlag = Field(
+        default=RiskFlag.ORANGE,
+        description="Baseline workflow flag raised on active opioid + benzodiazepine overlap.",
+    )
+    opioid_benzo_sedation_keywords: list[str] = Field(
+        default_factory=lambda: [
+            "oversedation",
+            "extreme drowsiness",
+            "trouble breathing",
+            "slow breathing",
+            "respiratory depression",
+            "unresponsive",
+            "nodding off",
+            "overdose",
+            "sedated",
+        ],
+        description="Keywords that compound opioid + benzodiazepine overlap to RED.",
+    )
+
+    # 2. Lithium monitoring (FDA label: narrow therapeutic index, renal/thyroid labs)
+    check_lithium_monitoring: bool = Field(
+        default=True,
+        description="Check lithium serum level, renal/thyroid windows, and toxicity signals.",
+    )
+    lithium_post_discharge_lab_window_days: int = Field(
+        default=7,
+        ge=1,
+        description="Max days between serum lithium checks post-discharge or after dose change.",
+    )
+    lithium_maintenance_lab_window_days: int = Field(
+        default=90,
+        ge=1,
+        description="Max days between routine maintenance serum lithium checks.",
+    )
+    lithium_renal_thyroid_window_days: int = Field(
+        default=180,
+        ge=1,
+        description="Max days between baseline/periodic renal (creatinine/eGFR) and TSH labs.",
+    )
+    lithium_caution_min_meq_l: float = Field(
+        default=1.2,
+        gt=0,
+        description="Serum lithium level (mEq/L) at or above which an ORANGE review flag fires.",
+    )
+    lithium_critical_min_meq_l: float = Field(
+        default=1.5,
+        gt=0,
+        description="Serum lithium level (mEq/L) at or above which a RED urgent review flag fires.",
+    )
+    lithium_toxicity_keywords: list[str] = Field(
+        default_factory=lambda: [
+            "coarse tremor",
+            "severe tremor",
+            "slurred speech",
+            "ataxia",
+            "confusion",
+            "vomiting",
+            "severe diarrhea",
+            "lithium toxicity",
+        ],
+        description="Self-report keywords that trigger RED review for active lithium.",
+    )
+
+    # 3. Clozapine monitoring (FDA Prescribing Label / Boxed Warning: severe neutropenia)
+    check_clozapine_monitoring: bool = Field(
+        default=True,
+        description="Check clozapine ANC monitoring cadence, ANC thresholds, and infection signals.",
+    )
+    clozapine_weekly_window_days: int = Field(
+        default=7,
+        ge=1,
+        description="Max days between ANC labs for weekly clozapine monitoring.",
+    )
+    clozapine_biweekly_window_days: int = Field(
+        default=14,
+        ge=1,
+        description="Max days between ANC labs for biweekly clozapine monitoring.",
+    )
+    clozapine_monthly_window_days: int = Field(
+        default=30,
+        ge=1,
+        description="Max days between ANC labs for monthly clozapine monitoring.",
+    )
+    clozapine_anc_review_threshold: float = Field(
+        default=1500.0,
+        gt=0,
+        description="ANC (/uL) below which ORANGE review fires (general population).",
+    )
+    clozapine_anc_urgent_threshold: float = Field(
+        default=1000.0,
+        gt=0,
+        description="ANC (/uL) below which RED urgent review fires (general population).",
+    )
+    clozapine_ben_anc_review_threshold: float = Field(
+        default=1000.0,
+        gt=0,
+        description="ANC (/uL) below which ORANGE review fires (documented BEN).",
+    )
+    clozapine_ben_anc_urgent_threshold: float = Field(
+        default=500.0,
+        gt=0,
+        description="ANC (/uL) below which RED urgent review fires (documented BEN).",
+    )
+    clozapine_infection_keywords: list[str] = Field(
+        default_factory=lambda: [
+            "fever",
+            "sore throat",
+            "flu-like",
+            "chills",
+            "infection",
+        ],
+        description="Infection warning keywords that trigger RED review for active clozapine.",
+    )
+
+    # 4. Antidepressants under age 25 (FDA Boxed Warning)
+    check_antidepressant_under_25: bool = Field(
+        default=True,
+        description="Heightened post-discharge monitoring for participants under age 25 on antidepressants.",
+    )
+    antidepressant_age_cutoff: int = Field(
+        default=25,
+        ge=1,
+        description="Strict upper age bound (age_years < cutoff) for FDA Boxed Warning monitoring.",
+    )
+    antidepressant_high_attention_window_days: int = Field(
+        default=30,
+        ge=1,
+        description="Post-discharge / initiation / dose-change window requiring proactive clinician follow-up.",
+    )
+    antidepressant_under_25_distress_orange: float = Field(
+        default=4.0,
+        ge=0,
+        le=10,
+        description="Lowered distress threshold (ORANGE) for participants under age 25 on antidepressants.",
+    )
+    antidepressant_under_25_distress_red: float = Field(
+        default=6.5,
+        ge=0,
+        le=10,
+        description="Lowered distress threshold (RED) for participants under age 25 on antidepressants.",
+    )
+    antidepressant_suicidality_keywords: list[str] = Field(
+        default_factory=lambda: [
+            "suicidal",
+            "self-harm",
+            "hopeless",
+            "want to die",
+            "agitation",
+            "worsening depression",
+            "akathisia",
+        ],
+        description="Keywords that trigger RED review for participants under age 25 on antidepressants.",
+    )
+
+    @field_validator("lithium_critical_min_meq_l")
+    @classmethod
+    def lithium_critical_above_caution(cls, v: float, info) -> float:
+        caution = info.data.get("lithium_caution_min_meq_l")
+        if caution is not None and v < caution:
+            raise ValueError(
+                f"lithium_critical_min_meq_l ({v}) must be >= lithium_caution_min_meq_l ({caution})"
+            )
+        return v
+
+    @field_validator("clozapine_anc_urgent_threshold")
+    @classmethod
+    def clozapine_urgent_below_review(cls, v: float, info) -> float:
+        review = info.data.get("clozapine_anc_review_threshold")
+        if review is not None and v > review:
+            raise ValueError(
+                f"clozapine_anc_urgent_threshold ({v}) must be <= clozapine_anc_review_threshold ({review})"
+            )
+        return v
+
+    @field_validator("clozapine_ben_anc_urgent_threshold")
+    @classmethod
+    def clozapine_ben_urgent_below_review(cls, v: float, info) -> float:
+        review = info.data.get("clozapine_ben_anc_review_threshold")
+        if review is not None and v > review:
+            raise ValueError(
+                f"clozapine_ben_anc_urgent_threshold ({v}) must be <= clozapine_ben_anc_review_threshold ({review})"
+            )
+        return v
+
+    @field_validator("antidepressant_under_25_distress_red")
+    @classmethod
+    def antidepressant_red_above_orange(cls, v: float, info) -> float:
+        orange = info.data.get("antidepressant_under_25_distress_orange")
+        if orange is not None and v < orange:
+            raise ValueError(
+                f"antidepressant_under_25_distress_red ({v}) must be >= antidepressant_under_25_distress_orange ({orange})"
+            )
+        return v
+
+
+# ---------------------------------------------------------------------------
 # Partner policy model
 # ---------------------------------------------------------------------------
 
@@ -227,6 +449,14 @@ class PartnerPolicy(BaseModel):
             "any action.  GREEN is excluded by default (human review "
             "optional for GREEN).  Partners may add GREEN to require "
             "human review for all flags."
+        ),
+    )
+    label_check_policy: LabelCheckPolicy = Field(
+        default_factory=LabelCheckPolicy,
+        description=(
+            "Partner-configurable parameters for FDA-label-based post-discharge "
+            "medication workflow checks (opioid+benzodiazepine, lithium, clozapine, "
+            "antidepressants under age 25)."
         ),
     )
 
@@ -407,6 +637,12 @@ def load_policies_from_yaml(path: str | Path) -> list[PartnerPolicy]:
         ):
             entry["escalation_thresholds"] = EscalationThresholds(
                 **entry["escalation_thresholds"]
+            )
+        if "label_check_policy" in entry and isinstance(
+            entry["label_check_policy"], dict
+        ):
+            entry["label_check_policy"] = LabelCheckPolicy(
+                **entry["label_check_policy"]
             )
         if "crisis_resource_targets" in entry and isinstance(
             entry["crisis_resource_targets"], list

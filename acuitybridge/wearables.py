@@ -14,7 +14,7 @@ review. It does not diagnose, treat, or contact a device vendor.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -70,7 +70,7 @@ class WearableIngest(BaseModel):
 
     source: WearableSource
     org_id: str = Field(..., min_length=1, max_length=80)
-    participant_id: str | None = Field(default=None, max_length=80)
+    participant_id: Optional[str] = Field(default=None, max_length=80)
     display_name: str = Field(default="Synthetic participant", max_length=120)
     samples: list[WearableSample] = Field(..., min_length=1, max_length=20)
 

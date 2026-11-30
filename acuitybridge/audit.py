@@ -50,6 +50,7 @@ class AuditEventType(str, enum.Enum):
     # Signal evaluation
     SIGNAL_EVALUATED = "SIGNAL_EVALUATED"
     WEARABLE_INGESTED = "WEARABLE_INGESTED"
+    LABEL_CHECK_EVALUATED = "LABEL_CHECK_EVALUATED"
 
     # Escalation lifecycle
     ESCALATION_OPENED = "ESCALATION_OPENED"

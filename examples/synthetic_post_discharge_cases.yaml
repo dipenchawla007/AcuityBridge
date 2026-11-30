@@ -1,0 +1,651 @@
+# =============================================================================
+# Synthetic Post-Discharge Medication Label-Check Test Set
+# =============================================================================
+#
+# Strictly synthetic scenarios exercising FDA-label-based workflow checks:
+#   1. Opioid + benzodiazepine concurrent use
+#   2. Lithium serum, renal/thyroid, and toxicity monitoring
+#   3. Clozapine ANC cadence, general vs. BEN thresholds, and infection signals
+#   4. Antidepressant monitoring in participants under age 25
+#
+# ALL DATA IN THIS FILE IS SYNTHETIC. No real participant data, PHI, or PII.
+# DISCLAIMER: Workflow test fixtures only; not clinical protocols or diagnoses.
+
+cases:
+  # ---------------------------------------------------------------------------
+  # 1. Opioid + Benzodiazepine
+  # ---------------------------------------------------------------------------
+  - scenario_id: "PD-OB-01"
+    title: "Concurrent opioid + benzodiazepine at discharge"
+    description: "Active oxycodone and lorazepam post-discharge without acute sedation notes."
+    category: "opioid_benzodiazepine"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "OPIOID_BENZO_CONCURRENT"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-001"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 001"
+      age_years: 48
+      discharged_at: "2026-11-18T14:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Oxycodone HCl 5 mg"
+          status: "active"
+          prescribed_at_discharge: true
+          started_at: "2026-11-18T14:00:00Z"
+        - name: "Lorazepam 1 mg"
+          status: "active"
+          started_at: "2026-09-01T10:00:00Z"
+
+  - scenario_id: "PD-OB-02"
+    title: "Brand-name opioid + benzodiazepine with sedation indicators"
+    description: "Active Percocet and Xanax compounded by check-in notes describing extreme drowsiness."
+    category: "opioid_benzodiazepine"
+    expected_flag: "RED"
+    expected_rule_ids:
+      - "OPIOID_BENZO_CONCURRENT"
+      - "OPIOID_BENZO_SEDATION_SIGNAL"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-002"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 002"
+      age_years: 54
+      discharged_at: "2026-11-19T10:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Percocet 5/325"
+          status: "active"
+          prescribed_at_discharge: true
+        - name: "Xanax 0.5 mg"
+          status: "active"
+      check_in:
+        participant_id: "syn-pd-002"
+        org_id: "clinic_alpha"
+        distress_level: 3.0
+        notes: "Feeling extreme drowsiness and nodding off after taking evening pills."
+
+  - scenario_id: "PD-OB-03"
+    title: "Opioid + benzodiazepine compounded by elevated distress"
+    description: "Active buprenorphine and clonazepam with check-in distress above ORANGE threshold."
+    category: "opioid_benzodiazepine"
+    expected_flag: "RED"
+    expected_rule_ids:
+      - "OPIOID_BENZO_CONCURRENT"
+      - "OPIOID_BENZO_SEDATION_SIGNAL"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-003"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 003"
+      age_years: 39
+      discharged_at: "2026-11-17T16:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Suboxone 8/2 mg"
+          status: "active"
+        - name: "Klonopin 0.5 mg"
+          status: "active"
+      check_in:
+        participant_id: "syn-pd-003"
+        org_id: "clinic_alpha"
+        distress_level: 6.5
+        mood_score: 4.0
+
+  - scenario_id: "PD-OB-04"
+    title: "Discontinued opioid with active benzodiazepine (negative control)"
+    description: "Opioid was discontinued prior to discharge; only benzodiazepine remains active."
+    category: "opioid_benzodiazepine"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-004"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 004"
+      age_years: 44
+      discharged_at: "2026-11-18T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Hydrocodone/Acetaminophen"
+          status: "discontinued"
+        - name: "Alprazolam 0.5 mg"
+          status: "active"
+      check_in:
+        participant_id: "syn-pd-004"
+        org_id: "clinic_alpha"
+        distress_level: 2.0
+        mood_score: 7.0
+        sleep_quality: 7.0
+
+  - scenario_id: "PD-OB-05"
+    title: "Single active opioid without benzodiazepine (negative control)"
+    description: "Short post-operative opioid course with no concurrent benzodiazepine."
+    category: "opioid_benzodiazepine"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-005"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 005"
+      age_years: 51
+      discharged_at: "2026-11-18T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Oxycodone 5 mg"
+          status: "active"
+          prescribed_at_discharge: true
+        - name: "Ibuprofen 400 mg"
+          status: "active"
+      check_in:
+        participant_id: "syn-pd-005"
+        org_id: "clinic_alpha"
+        distress_level: 1.5
+        mood_score: 7.5
+        sleep_quality: 6.5
+
+  # ---------------------------------------------------------------------------
+  # 2. Lithium Monitoring
+  # ---------------------------------------------------------------------------
+  - scenario_id: "PD-LI-01"
+    title: "Post-discharge lithium missing serum level"
+    description: "Active lithium carbonate discharged 4 days ago with renal/TSH labs but no serum lithium level."
+    category: "lithium_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "LITHIUM_LAB_OVERDUE"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-006"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 006"
+      age_years: 34
+      discharged_at: "2026-11-16T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithium Carbonate ER 300 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "creatinine_egfr"
+          value: 92.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-14T09:00:00Z"
+        - lab_type: "tsh"
+          value: 2.1
+          unit: "mIU/L"
+          collected_at: "2026-11-14T09:00:00Z"
+
+  - scenario_id: "PD-LI-02"
+    title: "Lithium serum level overdue at day 8 (boundary)"
+    description: "Post-discharge Lithobid with serum lithium drawn 8 days ago (> 7-day window)."
+    category: "lithium_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "LITHIUM_LAB_OVERDUE"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-007"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 007"
+      age_years: 41
+      discharged_at: "2026-11-11T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithobid 300 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 0.8
+          unit: "mEq/L"
+          collected_at: "2026-11-12T12:00:00Z"
+        - lab_type: "creatinine_egfr"
+          value: 88.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-10T10:00:00Z"
+        - lab_type: "tsh"
+          value: 1.9
+          unit: "mIU/L"
+          collected_at: "2026-11-10T10:00:00Z"
+
+  - scenario_id: "PD-LI-03"
+    title: "Lithium serum level at exact day-7 boundary (negative control)"
+    description: "Post-discharge lithium with in-range serum level drawn exactly 7 days ago and current renal/TSH labs."
+    category: "lithium_monitoring"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-008"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 008"
+      age_years: 36
+      discharged_at: "2026-11-12T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithium Carbonate 600 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 0.8
+          unit: "mEq/L"
+          collected_at: "2026-11-13T12:00:00Z"
+        - lab_type: "creatinine_egfr"
+          value: 95.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-12T08:00:00Z"
+        - lab_type: "tsh"
+          value: 2.0
+          unit: "mIU/L"
+          collected_at: "2026-11-12T08:00:00Z"
+
+  - scenario_id: "PD-LI-04"
+    title: "Elevated serum lithium level (caution range)"
+    description: "Recent serum lithium at 1.3 mEq/L (>= 1.2 caution threshold) with current renal/TSH labs."
+    category: "lithium_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "LITHIUM_LEVEL_ELEVATED"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-009"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 009"
+      age_years: 45
+      discharged_at: "2026-11-16T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithium Carbonate 900 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 1.3
+          unit: "mEq/L"
+          collected_at: "2026-11-19T10:00:00Z"
+        - lab_type: "creatinine_egfr"
+          value: 82.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-16T08:00:00Z"
+        - lab_type: "tsh"
+          value: 2.4
+          unit: "mIU/L"
+          collected_at: "2026-11-16T08:00:00Z"
+
+  - scenario_id: "PD-LI-05"
+    title: "Critical serum lithium level with toxicity symptoms"
+    description: "Serum lithium 1.7 mEq/L plus check-in reporting coarse tremor and slurred speech."
+    category: "lithium_monitoring"
+    expected_flag: "RED"
+    expected_rule_ids:
+      - "LITHIUM_LEVEL_CRITICAL"
+      - "LITHIUM_TOXICITY_SIGNAL"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-010"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 010"
+      age_years: 52
+      discharged_at: "2026-11-17T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithium Carbonate 1200 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 1.7
+          unit: "mEq/L"
+          collected_at: "2026-11-19T14:00:00Z"
+        - lab_type: "creatinine_egfr"
+          value: 76.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-16T09:00:00Z"
+        - lab_type: "tsh"
+          value: 2.2
+          unit: "mIU/L"
+          collected_at: "2026-11-16T09:00:00Z"
+      check_in:
+        participant_id: "syn-pd-010"
+        org_id: "clinic_alpha"
+        distress_level: 3.0
+        notes: "Noticing coarse tremor in hands and slurred speech this morning."
+
+  - scenario_id: "PD-LI-06"
+    title: "Lithium missing renal and thyroid baseline labs"
+    description: "Serum lithium is current and in-range (0.7 mEq/L), but creatinine/eGFR and TSH are missing."
+    category: "lithium_monitoring"
+    expected_flag: "YELLOW"
+    expected_rule_ids:
+      - "LITHIUM_RENAL_THYROID_OVERDUE"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-011"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 011"
+      age_years: 31
+      discharged_at: "2026-11-16T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Lithium Carbonate 600 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 0.7
+          unit: "mEq/L"
+          collected_at: "2026-11-18T10:00:00Z"
+
+  # ---------------------------------------------------------------------------
+  # 3. Clozapine Monitoring
+  # ---------------------------------------------------------------------------
+  - scenario_id: "PD-CL-01"
+    title: "Weekly clozapine missing ANC lab"
+    description: "Newly discharged participant on weekly clozapine monitoring with no recorded ANC."
+    category: "clozapine_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "CLOZAPINE_ANC_OVERDUE"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-012"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 012"
+      age_years: 29
+      discharged_at: "2026-11-18T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Clozapine 100 mg"
+          status: "active"
+          prescribed_at_discharge: true
+          clozapine_schedule: "weekly"
+
+  - scenario_id: "PD-CL-02"
+    title: "Weekly Clozaril ANC overdue at day 8 (boundary)"
+    description: "Active Clozaril on weekly schedule with ANC drawn 8 days ago (> 7-day cadence)."
+    category: "clozapine_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "CLOZAPINE_ANC_OVERDUE"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-013"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 013"
+      age_years: 35
+      discharged_at: "2026-11-10T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Clozaril 150 mg"
+          status: "active"
+          clozapine_schedule: "weekly"
+      labs:
+        - lab_type: "anc"
+          value: 2400
+          unit: "/uL"
+          collected_at: "2026-11-12T12:00:00Z"
+
+  - scenario_id: "PD-CL-03"
+    title: "Monthly maintenance clozapine with current in-range ANC (negative control)"
+    description: "Monthly schedule clozapine with ANC 2200 /uL collected 14 days ago (within 30-day window)."
+    category: "clozapine_monitoring"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-014"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 014"
+      age_years: 42
+      discharged_at: "2026-11-15T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Clozapine 200 mg"
+          status: "active"
+          clozapine_schedule: "monthly"
+      labs:
+        - lab_type: "anc"
+          value: 2200
+          unit: "/uL"
+          collected_at: "2026-11-06T12:00:00Z"
+
+  - scenario_id: "PD-CL-04"
+    title: "Clozapine mild neutropenia (ANC below 1500 /uL)"
+    description: "Weekly clozapine with recent ANC 1300 /uL in general population cohort."
+    category: "clozapine_monitoring"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "CLOZAPINE_ANC_LOW"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-015"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 015"
+      age_years: 33
+      discharged_at: "2026-11-16T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Clozapine 100 mg"
+          status: "active"
+          clozapine_schedule: "weekly"
+      labs:
+        - lab_type: "anc"
+          value: 1300
+          unit: "/uL"
+          collected_at: "2026-11-18T10:00:00Z"
+
+  - scenario_id: "PD-CL-05"
+    title: "Clozapine urgent neutropenia with infection warning symptoms"
+    description: "Weekly clozapine with ANC 850 /uL (< 1000) and check-in reporting fever and sore throat."
+    category: "clozapine_monitoring"
+    expected_flag: "RED"
+    expected_rule_ids:
+      - "CLOZAPINE_ANC_URGENT"
+      - "CLOZAPINE_INFECTION_SIGNAL"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-016"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 016"
+      age_years: 38
+      discharged_at: "2026-11-16T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Clozapine 125 mg"
+          status: "active"
+          clozapine_schedule: "weekly"
+      labs:
+        - lab_type: "anc"
+          value: 850
+          unit: "/uL"
+          collected_at: "2026-11-19T11:00:00Z"
+      check_in:
+        participant_id: "syn-pd-016"
+        org_id: "clinic_alpha"
+        distress_level: 3.0
+        notes: "Woke up with fever and sore throat."
+
+  - scenario_id: "PD-CL-06"
+    title: "Clozapine with documented BEN and ANC 1150 /uL (negative control)"
+    description: "Documented Benign Ethnic Neutropenia applies the 1000 /uL review threshold; ANC 1150 stays GREEN."
+    category: "clozapine_monitoring"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-017"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 017"
+      age_years: 30
+      discharged_at: "2026-11-15T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      ben_status: true
+      medications:
+        - name: "Clozapine 150 mg"
+          status: "active"
+          clozapine_schedule: "weekly"
+      labs:
+        - lab_type: "anc"
+          value: 1150
+          unit: "/uL"
+          collected_at: "2026-11-18T12:00:00Z"
+
+  # ---------------------------------------------------------------------------
+  # 4. Antidepressants Under Age 25
+  # ---------------------------------------------------------------------------
+  - scenario_id: "PD-AD-01"
+    title: "Age 24 on sertraline within post-discharge window (upper boundary)"
+    description: "Age 24 (< 25) discharged 5 days ago on active sertraline with calm check-in triggers YELLOW proactive review."
+    category: "antidepressant_under_25"
+    expected_flag: "YELLOW"
+    expected_rule_ids:
+      - "ANTIDEPRESSANT_UNDER_25_MONITORING"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-018"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 018"
+      age_years: 24
+      discharged_at: "2026-11-15T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Sertraline 50 mg"
+          status: "active"
+          prescribed_at_discharge: true
+          started_at: "2026-11-15T12:00:00Z"
+      check_in:
+        participant_id: "syn-pd-018"
+        org_id: "clinic_alpha"
+        distress_level: 2.0
+        mood_score: 6.5
+        sleep_quality: 6.5
+
+  - scenario_id: "PD-AD-02"
+    title: "Age 25 on fluoxetine post-discharge (exact exclusion boundary)"
+    description: "Age 25 is outside the strict < 25 boxed-warning band; calm check-in stays GREEN."
+    category: "antidepressant_under_25"
+    expected_flag: "GREEN"
+    expected_rule_ids: []
+    expected_requires_human_review: false
+    context:
+      participant_id: "syn-pd-019"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 019"
+      age_years: 25
+      discharged_at: "2026-11-15T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Fluoxetine 20 mg"
+          status: "active"
+          prescribed_at_discharge: true
+          started_at: "2026-11-15T12:00:00Z"
+      check_in:
+        participant_id: "syn-pd-019"
+        org_id: "clinic_alpha"
+        distress_level: 2.0
+        mood_score: 7.0
+        sleep_quality: 7.0
+
+  - scenario_id: "PD-AD-03"
+    title: "Age 19 on Prozac with moderate distress (heightened ORANGE escalation)"
+    description: "Age 19 on brand-name Prozac with distress 4.5 (>= under-25 ORANGE threshold 4.0)."
+    category: "antidepressant_under_25"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "ANTIDEPRESSANT_UNDER_25_MONITORING"
+      - "ANTIDEPRESSANT_UNDER_25_ELEVATED_DISTRESS"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-020"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 020"
+      age_years: 19
+      discharged_at: "2026-11-10T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Prozac 20 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      check_in:
+        participant_id: "syn-pd-020"
+        org_id: "clinic_alpha"
+        distress_level: 4.5
+        mood_score: 4.5
+        sleep_quality: 5.0
+
+  - scenario_id: "PD-AD-04"
+    title: "Age 21 on escitalopram reporting agitation and worsening depression"
+    description: "Under-25 antidepressant participant reporting high-attention suicidality/agitation keywords."
+    category: "antidepressant_under_25"
+    expected_flag: "RED"
+    expected_rule_ids:
+      - "ANTIDEPRESSANT_UNDER_25_MONITORING"
+      - "ANTIDEPRESSANT_UNDER_25_SUICIDALITY_SIGNAL"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-021"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 021"
+      age_years: 21
+      discharged_at: "2026-11-08T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Escitalopram 10 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      check_in:
+        participant_id: "syn-pd-021"
+        org_id: "clinic_alpha"
+        distress_level: 5.0
+        notes: "Experiencing restlessness, agitation, and worsening depression since dose increase."
+
+  # ---------------------------------------------------------------------------
+  # 5. Multi-Rule Compounding Scenario
+  # ---------------------------------------------------------------------------
+  - scenario_id: "PD-MULTI-01"
+    title: "Multi-rule post-discharge overlap (age 22, opioid+benzo, lithium overdue, SSRI)"
+    description: "Exercises three independent label-check families simultaneously on one synthetic discharge."
+    category: "multi_rule"
+    expected_flag: "ORANGE"
+    expected_rule_ids:
+      - "OPIOID_BENZO_CONCURRENT"
+      - "LITHIUM_LAB_OVERDUE"
+      - "ANTIDEPRESSANT_UNDER_25_MONITORING"
+    expected_requires_human_review: true
+    context:
+      participant_id: "syn-pd-022"
+      org_id: "clinic_alpha"
+      display_name: "Synthetic Discharge 022"
+      age_years: 22
+      discharged_at: "2026-11-14T12:00:00Z"
+      as_of: "2026-11-20T12:00:00Z"
+      medications:
+        - name: "Oxycodone 5 mg"
+          status: "active"
+          prescribed_at_discharge: true
+        - name: "Ativan 0.5 mg"
+          status: "active"
+        - name: "Lithium Carbonate 600 mg"
+          status: "active"
+          prescribed_at_discharge: true
+        - name: "Sertraline 50 mg"
+          status: "active"
+          prescribed_at_discharge: true
+      labs:
+        - lab_type: "serum_lithium"
+          value: 0.75
+          unit: "mEq/L"
+          collected_at: "2026-11-08T12:00:00Z"
+        - lab_type: "creatinine_egfr"
+          value: 98.0
+          unit: "mL/min/1.73m2"
+          collected_at: "2026-11-13T09:00:00Z"
+        - lab_type: "tsh"
+          value: 1.8
+          unit: "mIU/L"
+          collected_at: "2026-11-13T09:00:00Z"

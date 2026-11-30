@@ -45,7 +45,7 @@ htmlcov/
 .mypy_cache/
 
 # Local sandbox database
-data/
+/data/
 *.sqlite
 *.sqlite-*
 

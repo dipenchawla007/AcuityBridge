@@ -1,0 +1,80 @@
+{
+  "retrieved": "2026-11-24",
+  "note": "Statements are concise paraphrases of FDA-approved prescribing information verified against openFDA and DailyMed on the retrieval date. Clinicians can follow each DailyMed set_id link to inspect the full source label independently.",
+  "categories": {
+    "opioid_benzodiazepine": {
+      "sources": [
+        {
+          "label": "Roxicodone (oxycodone hydrochloride), SpecGx LLC",
+          "section": "Boxed Warning: Risks from Concomitant Use with Benzodiazepines or Other CNS Depressants",
+          "statement": "Using opioids with benzodiazepines or other CNS depressants can cause profound sedation, respiratory depression, coma, and death; reserve co-prescribing for patients whose alternative treatment options are inadequate.",
+          "label_date": "2026-04-24",
+          "set_id": "5a8157d3-ba20-4abf-b0d4-6ad141b31d63",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5a8157d3-ba20-4abf-b0d4-6ad141b31d63"
+        },
+        {
+          "label": "Ativan (lorazepam) tablets, Hikma Pharmaceuticals USA",
+          "section": "Boxed Warning: Risks from Concomitant Use with Opioids",
+          "statement": "Benzodiazepines used with opioids can cause profound sedation, respiratory depression, coma, and death; limit doses and durations and follow patients for respiratory depression and sedation.",
+          "label_date": "2026-09-16",
+          "set_id": "5fc0e987-61c9-40c4-b0d5-fcea07c8733e",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fc0e987-61c9-40c4-b0d5-fcea07c8733e"
+        }
+      ],
+      "notes": {
+        "buprenorphine": {
+          "label": "Suboxone (buprenorphine and naloxone), Indivior",
+          "section": "Warnings and Precautions 5.3: Managing Risks from Concomitant Use of Benzodiazepines or Other CNS Depressants",
+          "statement": "Concomitant use still increases overdose risk, but FDA labeling advises that buprenorphine treatment for opioid use disorder should not be categorically denied to patients taking benzodiazepines; coordinate care and safety planning instead.",
+          "label_date": "2025-12-22",
+          "set_id": "8a5edcf9-828c-4f97-b671-268ab13a8ecd",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a5edcf9-828c-4f97-b671-268ab13a8ecd"
+        }
+      }
+    },
+    "antidepressant_under_25": {
+      "sources": [
+        {
+          "label": "Zoloft (sertraline), Viatris Specialty",
+          "section": "Boxed Warning: Suicidal Thoughts and Behaviors; Warnings and Precautions 5.1",
+          "statement": "Antidepressants increased suicidal thoughts and behaviors in pediatric and young adult patients (under 18 and 18 to 24 in pooled trials); monitor closely for clinical worsening, agitation, and suicidality, especially during initial months and dose changes.",
+          "label_date": "2023-08-08",
+          "set_id": "fda754f6-d0f3-4dce-a17a-927d64f912f7",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7"
+        }
+      ]
+    },
+    "lithium_monitoring": {
+      "sources": [
+        {
+          "label": "Lithium carbonate, Hikma Pharmaceuticals USA",
+          "section": "Boxed Warning: Lithium Toxicity; Dosage and Administration 2.2 and 2.3; Warnings and Precautions",
+          "statement": "Lithium toxicity is closely related to serum lithium concentrations and can occur at doses close to therapeutic levels; monitor serum lithium during initiation, after dose changes, and in maintenance, alongside periodic renal and thyroid function evaluation.",
+          "label_date": "2026-08-16",
+          "set_id": "b839ff4b-f62d-41ab-a823-550a756d58ec",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b839ff4b-f62d-41ab-a823-550a756d58ec"
+        },
+        {
+          "label": "Lithobid (lithium carbonate extended-release), ANI Pharmaceuticals",
+          "section": "Dosage and Administration",
+          "statement": "Monitor serum lithium twice weekly during the acute stabilization phase and regularly during uncomplicated maintenance therapy.",
+          "label_date": "2026-08-24",
+          "set_id": "f7f5b69a-c2a1-4586-a189-1475d41387c0",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7f5b69a-c2a1-4586-a189-1475d41387c0"
+        }
+      ]
+    },
+    "clozapine_monitoring": {
+      "sources": [
+        {
+          "label": "Clozaril (clozapine), HLS Therapeutics",
+          "section": "Boxed Warning: Severe Neutropenia; Dosage and Administration 2.3, Table 1",
+          "statement": "Clozapine can cause severe neutropenia leading to serious infection and death. Perform regular ANC monitoring (weekly in early therapy, biweekly, and monthly in stable maintenance) using general-population or documented BEN ANC thresholds, and evaluate fever or infection symptoms promptly.",
+          "label_date": "2025-06-06",
+          "set_id": "90876802-0e3a-44c9-9ff7-1754dfbe736a",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90876802-0e3a-44c9-9ff7-1754dfbe736a"
+        }
+      ]
+    }
+  }
+}

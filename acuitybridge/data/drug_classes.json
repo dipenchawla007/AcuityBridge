@@ -1,0 +1,1070 @@
+{
+  "retrieved": "2026-11-24",
+  "source": "NLM RxNav and RxClass (WHO ATC classes); human brand names from RxNav related BN concepts",
+  "classes": {
+    "opioid": [
+      {
+        "ingredient": "buprenorphine",
+        "rxcui": "1819",
+        "atc": "N02A",
+        "synonyms": [
+          "subutex"
+        ],
+        "brand_names": [
+          "Belbuca",
+          "Brixadi",
+          "BuTrans",
+          "Bunavail",
+          "Buprenex",
+          "Sublocade",
+          "Suboxone",
+          "Zubsolv"
+        ]
+      },
+      {
+        "ingredient": "butorphanol",
+        "rxcui": "1841",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "codeine",
+        "rxcui": "2670",
+        "atc": "R05DA",
+        "synonyms": [],
+        "brand_names": [
+          "Ambifed CD",
+          "Ambifed-G CD",
+          "Ascomp",
+          "Biotussin",
+          "BroveX CB",
+          "Brovex PBC",
+          "Cheratussin",
+          "Fioricet with Codeine",
+          "Lortuss EX",
+          "M-Clear WC",
+          "M-End Max D",
+          "M-End PE",
+          "Mar-cof BP",
+          "Mar-cof CG",
+          "Maxiphen CDX",
+          "Ninjacof XG",
+          "Tuxarin",
+          "Tylenol with Codeine",
+          "Zodryl AC",
+          "Zodryl DAC",
+          "Zodryl DEC"
+        ]
+      },
+      {
+        "ingredient": "dextromoramide",
+        "rxcui": "3290",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "dezocine",
+        "rxcui": "22713",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "dihydrocodeine",
+        "rxcui": "23088",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Trezix"
+        ]
+      },
+      {
+        "ingredient": "ethylmorphine",
+        "rxcui": "4166",
+        "atc": "R05DA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "fentanyl",
+        "rxcui": "4337",
+        "atc": "N02A",
+        "synonyms": [
+          "duragesic"
+        ],
+        "brand_names": [
+          "Abstral",
+          "Actiq",
+          "Fentora",
+          "Ionsys",
+          "Subsys"
+        ]
+      },
+      {
+        "ingredient": "hydrocodone",
+        "rxcui": "5489",
+        "atc": "R05DA",
+        "synonyms": [
+          "vicodin"
+        ],
+        "brand_names": [
+          "Hy-KXP",
+          "Hycet",
+          "Hycodan",
+          "Hycofenix",
+          "Hydromet",
+          "Hysingla",
+          "Ibudone",
+          "Norco",
+          "Obredon",
+          "Reprexain",
+          "Tussionex",
+          "Ventuss",
+          "Verdrocet",
+          "Vicoprofen",
+          "Zohydro"
+        ]
+      },
+      {
+        "ingredient": "hydromorphone",
+        "rxcui": "3423",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Dilaudid",
+          "Dilaudid Cough"
+        ]
+      },
+      {
+        "ingredient": "levomethadone",
+        "rxcui": "236913",
+        "atc": "N07BC",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "levorphanol",
+        "rxcui": "6378",
+        "atc": "added",
+        "synonyms": [],
+        "brand_names": [
+          "Xyvona"
+        ]
+      },
+      {
+        "ingredient": "meperidine",
+        "rxcui": "6754",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Demerol"
+        ]
+      },
+      {
+        "ingredient": "meptazinol",
+        "rxcui": "6761",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "methadone",
+        "rxcui": "6813",
+        "atc": "N07BC",
+        "synonyms": [],
+        "brand_names": [
+          "Diskets",
+          "Dolophine",
+          "Methadose"
+        ]
+      },
+      {
+        "ingredient": "morphine",
+        "rxcui": "7052",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Duramorph",
+          "Infumorph",
+          "Kadian",
+          "MS Contin",
+          "Mitigo"
+        ]
+      },
+      {
+        "ingredient": "nalbuphine",
+        "rxcui": "7238",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "normethadone",
+        "rxcui": "32009",
+        "atc": "R05DA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "oliceridine",
+        "rxcui": "2392230",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Olinvyk"
+        ]
+      },
+      {
+        "ingredient": "opium",
+        "rxcui": "7676",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "oxycodone",
+        "rxcui": "7804",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Endocet",
+          "Nalocet",
+          "Oxaydo",
+          "Oxycontin",
+          "Percocet",
+          "Primlev",
+          "Prolate",
+          "Roxicodone",
+          "Roxybond",
+          "Xtampza"
+        ]
+      },
+      {
+        "ingredient": "oxymorphone",
+        "rxcui": "7814",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "papaveretum",
+        "rxcui": "7894",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "pentazocine",
+        "rxcui": "8001",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "phenazocine",
+        "rxcui": "8119",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "pholcodine",
+        "rxcui": "33431",
+        "atc": "R05DA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "pirinitramide",
+        "rxcui": "8354",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "propoxyphene",
+        "rxcui": "8785",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "tapentadol",
+        "rxcui": "787390",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "Nucynta"
+        ]
+      },
+      {
+        "ingredient": "tilidine",
+        "rxcui": "10597",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "tramadol",
+        "rxcui": "10689",
+        "atc": "N02A",
+        "synonyms": [],
+        "brand_names": [
+          "ConZip",
+          "Qdolo",
+          "Seglentis",
+          "Ultracet",
+          "Ultram"
+        ]
+      }
+    ],
+    "benzodiazepine": [
+      {
+        "ingredient": "alprazolam",
+        "rxcui": "596",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": [
+          "Xanax"
+        ]
+      },
+      {
+        "ingredient": "bromazepam",
+        "rxcui": "1749",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "brotizolam",
+        "rxcui": "19790",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "chlordiazepoxide",
+        "rxcui": "2356",
+        "atc": "N05BA",
+        "synonyms": [
+          "librium"
+        ],
+        "brand_names": [
+          "Librax"
+        ]
+      },
+      {
+        "ingredient": "clobazam",
+        "rxcui": "21241",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": [
+          "Onfi",
+          "Sympazan"
+        ]
+      },
+      {
+        "ingredient": "clonazepam",
+        "rxcui": "2598",
+        "atc": "N03AE",
+        "synonyms": [],
+        "brand_names": [
+          "Klonopin"
+        ]
+      },
+      {
+        "ingredient": "clorazepate dipotassium",
+        "rxcui": "2607",
+        "atc": "N05BA",
+        "synonyms": [
+          "clorazepate"
+        ],
+        "brand_names": [
+          "Tranxene"
+        ]
+      },
+      {
+        "ingredient": "clotiazepam",
+        "rxcui": "2622",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "cloxazolam",
+        "rxcui": "21311",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "diazepam",
+        "rxcui": "3322",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": [
+          "Diastat",
+          "Libervant",
+          "Valium",
+          "Valtoco"
+        ]
+      },
+      {
+        "ingredient": "estazolam",
+        "rxcui": "4077",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "ethyl loflazepate",
+        "rxcui": "24524",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "flunitrazepam",
+        "rxcui": "4460",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "flurazepam",
+        "rxcui": "4501",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "halazepam",
+        "rxcui": "26412",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "ketazolam",
+        "rxcui": "28181",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "lorazepam",
+        "rxcui": "6470",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": [
+          "Ativan",
+          "Loreev"
+        ]
+      },
+      {
+        "ingredient": "lormetazepam",
+        "rxcui": "28894",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "medazepam",
+        "rxcui": "6680",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "midazolam",
+        "rxcui": "6960",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": [
+          "Nayzilam"
+        ]
+      },
+      {
+        "ingredient": "nitrazepam",
+        "rxcui": "7440",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "nordazepam",
+        "rxcui": "3155",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "oxazepam",
+        "rxcui": "7781",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "prazepam",
+        "rxcui": "8627",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "quazepam",
+        "rxcui": "35185",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": [
+          "Doral"
+        ]
+      },
+      {
+        "ingredient": "remimazolam",
+        "rxcui": "2383941",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": [
+          "Byfavo"
+        ]
+      },
+      {
+        "ingredient": "temazepam",
+        "rxcui": "10355",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": [
+          "Restoril"
+        ]
+      },
+      {
+        "ingredient": "tofisopam",
+        "rxcui": "38365",
+        "atc": "N05BA",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "triazolam",
+        "rxcui": "10767",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": [
+          "Halcion"
+        ]
+      },
+      {
+        "ingredient": "triazulenone",
+        "rxcui": "38555",
+        "atc": "N05CD",
+        "synonyms": [],
+        "brand_names": []
+      }
+    ],
+    "antidepressant": [
+      {
+        "ingredient": "amineptin",
+        "rxcui": "17698",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "amitriptyline",
+        "rxcui": "704",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Elavil"
+        ]
+      },
+      {
+        "ingredient": "amoxapine",
+        "rxcui": "722",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "bifemelane",
+        "rxcui": "47111",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "bupropion",
+        "rxcui": "42347",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Aplenzin",
+          "Auvelity",
+          "Contrave",
+          "Forfivo",
+          "Wellbutrin"
+        ]
+      },
+      {
+        "ingredient": "butriptyline",
+        "rxcui": "19895",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "citalopram",
+        "rxcui": "2556",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Celexa"
+        ]
+      },
+      {
+        "ingredient": "clomipramine",
+        "rxcui": "2597",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Anafranil"
+        ]
+      },
+      {
+        "ingredient": "desipramine",
+        "rxcui": "3247",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Norpramin"
+        ]
+      },
+      {
+        "ingredient": "desvenlafaxine",
+        "rxcui": "734064",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Khedezla",
+          "Pristiq"
+        ]
+      },
+      {
+        "ingredient": "dibenzepin",
+        "rxcui": "3332",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "dothiepin",
+        "rxcui": "3634",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "doxepin",
+        "rxcui": "3638",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Prudoxin",
+          "Silenor",
+          "Zonalon"
+        ]
+      },
+      {
+        "ingredient": "duloxetine",
+        "rxcui": "72625",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Cymbalta",
+          "Drizalma",
+          "Irenka"
+        ]
+      },
+      {
+        "ingredient": "escitalopram",
+        "rxcui": "321988",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Lexapro"
+        ]
+      },
+      {
+        "ingredient": "esketamine",
+        "rxcui": "2119365",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Spravato"
+        ]
+      },
+      {
+        "ingredient": "fluoxetine",
+        "rxcui": "4493",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Prozac",
+          "Symbyax"
+        ]
+      },
+      {
+        "ingredient": "fluvoxamine",
+        "rxcui": "42355",
+        "atc": "N06A",
+        "synonyms": [
+          "luvox"
+        ],
+        "brand_names": []
+      },
+      {
+        "ingredient": "gepirone",
+        "rxcui": "2672253",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Exxua"
+        ]
+      },
+      {
+        "ingredient": "imipramine",
+        "rxcui": "5691",
+        "atc": "N06A",
+        "synonyms": [
+          "tofranil"
+        ],
+        "brand_names": []
+      },
+      {
+        "ingredient": "iprindole",
+        "rxcui": "5979",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "iproniazid",
+        "rxcui": "5981",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "isocarboxazid",
+        "rxcui": "6011",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Marplan"
+        ]
+      },
+      {
+        "ingredient": "levomilnacipran",
+        "rxcui": "1433212",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Fetzima"
+        ]
+      },
+      {
+        "ingredient": "lofepramine",
+        "rxcui": "6465",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "maprotiline",
+        "rxcui": "6646",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "medifoxamine",
+        "rxcui": "29434",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "melitracen",
+        "rxcui": "446248",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "mianserin",
+        "rxcui": "6929",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "milnacipran",
+        "rxcui": "588250",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Savella"
+        ]
+      },
+      {
+        "ingredient": "minaprine",
+        "rxcui": "30031",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "mirtazapine",
+        "rxcui": "15996",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Remeron"
+        ]
+      },
+      {
+        "ingredient": "moclobemide",
+        "rxcui": "30121",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "nefazodone",
+        "rxcui": "31565",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "nialamide",
+        "rxcui": "7394",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "nomifensine",
+        "rxcui": "7500",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "nortriptyline",
+        "rxcui": "7531",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Pamelor"
+        ]
+      },
+      {
+        "ingredient": "opipramol",
+        "rxcui": "7674",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "paroxetine",
+        "rxcui": "32937",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Brisdelle",
+          "Paxil"
+        ]
+      },
+      {
+        "ingredient": "phenelzine",
+        "rxcui": "8123",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Nardil"
+        ]
+      },
+      {
+        "ingredient": "protriptyline",
+        "rxcui": "8886",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "quinupramine",
+        "rxcui": "35242",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "reboxetine",
+        "rxcui": "60842",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "sertraline",
+        "rxcui": "36437",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Zoloft"
+        ]
+      },
+      {
+        "ingredient": "tianeptine",
+        "rxcui": "38252",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "toloxatone",
+        "rxcui": "38382",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "tranylcypromine",
+        "rxcui": "10734",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Parnate"
+        ]
+      },
+      {
+        "ingredient": "trazodone",
+        "rxcui": "10737",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Raldesy"
+        ]
+      },
+      {
+        "ingredient": "trimipramine",
+        "rxcui": "10834",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": []
+      },
+      {
+        "ingredient": "venlafaxine",
+        "rxcui": "39786",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Effexor"
+        ]
+      },
+      {
+        "ingredient": "vilazodone",
+        "rxcui": "1086769",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Viibryd"
+        ]
+      },
+      {
+        "ingredient": "viloxazine",
+        "rxcui": "11196",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Qelbree"
+        ]
+      },
+      {
+        "ingredient": "vortioxetine",
+        "rxcui": "1455099",
+        "atc": "N06A",
+        "synonyms": [],
+        "brand_names": [
+          "Trintellix"
+        ]
+      }
+    ],
+    "lithium": [
+      {
+        "ingredient": "lithium",
+        "rxcui": "6448",
+        "atc": "N05AN",
+        "synonyms": [
+          "lithium carbonate",
+          "lithium citrate",
+          "eskalith"
+        ],
+        "brand_names": [
+          "Lithobid"
+        ]
+      }
+    ],
+    "clozapine": [
+      {
+        "ingredient": "clozapine",
+        "rxcui": "2626",
+        "atc": "N05AH",
+        "synonyms": [
+          "fazaclo"
+        ],
+        "brand_names": [
+          "Clozaril",
+          "Versacloz"
+        ]
+      }
+    ]
+  },
+  "excluded": {
+    "opioid": {
+      "dextromethorphan": "cough suppressant without opioid-receptor agonist effect; not covered by the opioid boxed warning",
+      "noscapine": "cough suppressant without opioid-receptor agonist effect",
+      "lofexidine": "alpha-2 agonist used for opioid withdrawal, not an opioid",
+      "heroin": "not a prescription medicine in the United States"
+    },
+    "benzodiazepine": {},
+    "antidepressant": {
+      "St. John's wort extract": "dietary supplement, no FDA antidepressant labeling",
+      "tryptophan": "dietary supplement, no FDA antidepressant labeling",
+      "5-hydroxytryptophan": "dietary supplement, no FDA antidepressant labeling",
+      "brexanolone": "boxed warning concerns sedation, not the antidepressant suicidality warning; review with clinical advisor",
+      "zuranolone": "boxed warning concerns driving impairment, not the antidepressant suicidality warning; review with clinical advisor"
+    },
+    "lithium": {},
+    "clozapine": {}
+  },
+  "excluded_brand_names": {
+    "Simbadol": "veterinary-only feline buprenorphine product",
+    "Zorbium": "veterinary-only feline buprenorphine product",
+    "Butorphic": "veterinary-only butorphanol product",
+    "Dolorex Solution": "veterinary-only equine butorphanol product",
+    "Torbugesic": "veterinary-only butorphanol product",
+    "Torphadine": "veterinary-only butorphanol product",
+    "Vetorphic": "veterinary-only butorphanol product",
+    "Calmera": "veterinary-only canine clomipramine product",
+    "Caniquell": "veterinary-only canine clomipramine product",
+    "Clomicalm": "veterinary-only canine clomipramine product",
+    "RECONCILE": "veterinary-only canine fluoxetine product",
+    "Mirataz": "veterinary-only feline mirtazapine product"
+  }
+}
